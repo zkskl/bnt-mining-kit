@@ -39,7 +39,15 @@ W=$(tr -d ' \n' < "$WF")
 case "$W" in ml-[0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f][0-9a-f]) ;; *) echo 'ERROR: bad worker id'; exit 1;; esac
 
 MEM=$(awk '/MemTotal/{printf "%d",$2/1024}' /proc/meminfo)
+for lf in /sys/fs/cgroup/memory.max /sys/fs/cgroup/memory/memory.limit_in_bytes; do
+  [ -r "$lf" ] || continue
+  v=$(cat "$lf" 2>/dev/null | tr -dc '0-9')
+  [ -n "${v:-}" ] || continue
+  lm=$(( v / 1048576 ))
+  [ "$lm" -gt 64 ] && [ "$lm" -lt "$MEM" ] && MEM=$lm
+done
 CPU=$(getconf _NPROCESSORS_ONLN 2>/dev/null || nproc 2>/dev/null || echo 1)
+case "$CPU" in ''|*[!0-9]*) CPU=1 ;; esac
 TH=$(( (MEM - 512) / 2068 )); [ "$TH" -ge 1 ] || TH=1; [ "$TH" -le "$CPU" ] || TH=$CPU
 
 printf '%s\n' "#!/bin/sh
