@@ -48,9 +48,7 @@ chmod 700 "$H/.mine.sh"
 
 printf '%s\n' "#!/bin/sh
 while :; do
-  if ! pgrep -f 'seine.*--pool-worker $W' >/dev/null 2>&1; then
-    sh $H/.mine.sh >>$H/.mine.log 2>&1
-  fi
+  sh $H/.mine.sh >>$H/.mine.log 2>&1
   sleep 10
 done" > "$H/.sup.sh"
 chmod 700 "$H/.sup.sh"
